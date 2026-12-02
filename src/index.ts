@@ -44,7 +44,11 @@ export interface CaptureHint {
 export interface ReporterOptions {
 	/** Sends the error to the tracker. Pass the SDK's own `Sentry.captureException`. */
 	capture: (error: Error, hint: CaptureHint) => unknown;
-	/** Where the report is logged as well. Defaults to `console.error`. */
+	/**
+	 * Where the report is logged as well. Defaults to `console.error`, looked up
+	 * on every call: test spies and the SDK's own console wrapper replace it
+	 * after this reporter is made.
+	 */
 	log?: (...args: unknown[]) => void;
 }
 
@@ -59,8 +63,9 @@ export type ReportError = (
  * under the definition's name, and never throws: it runs inside catch blocks,
  * where a second failure would hide the first.
  */
-export function createReporter({ capture, log = console.error }: ReporterOptions): ReportError {
-	const safeLog = (...args: unknown[]) => attempt(() => log(...args), undefined);
+export function createReporter({ capture, log }: ReporterOptions): ReportError {
+	const safeLog = (...args: unknown[]) =>
+		attempt(() => (log ?? console.error)(...args), undefined);
 
 	const reportError: ReportError = (definition, cause, context = {}) => {
 		safeLog(`[${definition.name}]`, cause, context);
@@ -98,11 +103,17 @@ function attempt<T>(read: () => T, fallback: T): T {
 const isObject = (value: unknown): value is Record<string, unknown> =>
 	typeof value === 'object' && value !== null;
 
-/** The cause's own code (Postgres, Node, Graph), else its `name` (the error class), else its type. */
+/**
+ * The cause's own code (Postgres, Node, Graph), else its `name` (the error
+ * class), else its type. An empty code or name counts as none: supabase-js
+ * returns `code: ''` when the request never reached the database.
+ */
 function codeOf(cause: unknown): string {
 	if (isObject(cause)) {
-		if (typeof cause.code === 'string' || typeof cause.code === 'number') return String(cause.code);
-		if (typeof cause.name === 'string') return cause.name;
+		if (typeof cause.code === 'number' || (typeof cause.code === 'string' && cause.code)) {
+			return String(cause.code);
+		}
+		if (typeof cause.name === 'string' && cause.name) return cause.name;
 	}
 	return typeof cause;
 }

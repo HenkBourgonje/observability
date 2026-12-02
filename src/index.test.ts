@@ -79,6 +79,28 @@ describe('reportError', () => {
 		]);
 	});
 
+	it('treats an empty code as no code', () => {
+		const { captured, reportError } = setup();
+		reportError(Errors.EmailSendFailed, { message: 'TypeError: fetch failed', code: '' });
+		reportError(Errors.EmailSendFailed, Object.assign(new TypeError('fetch failed'), { code: '' }));
+
+		expect(captured.map(({ hint }) => hint.fingerprint)).toEqual([
+			['EmailSendFailed', 'object'],
+			['EmailSendFailed', 'TypeError']
+		]);
+	});
+
+	it('logs to the console.error of the moment, not the one at creation', () => {
+		const reportError = createReporter({ capture: () => {} });
+		const spy = vi.spyOn(console, 'error').mockImplementation(() => {});
+		const cause = new Error('boom');
+
+		reportError(Errors.EmailSendFailed, cause);
+
+		expect(spy).toHaveBeenCalledExactlyOnceWith('[EmailSendFailed]', cause, {});
+		spy.mockRestore();
+	});
+
 	it('still sends the report when the cause throws on being read', () => {
 		const { captured, reportError } = setup();
 		const hostile = {

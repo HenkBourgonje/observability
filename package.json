@@ -1,6 +1,6 @@
 {
 	"name": "@studiovaart/observability",
-	"version": "0.1.0",
+	"version": "0.1.1",
 	"description": "Report errors to a Sentry-compatible tracker in one shape: a list of named errors, one reportError, and scrubbing of what leaves the app.",
 	"repository": {
 		"type": "git",
