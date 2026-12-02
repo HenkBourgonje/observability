@@ -1,8 +1,11 @@
 {
-	"name": "@stvrt/observability",
+	"name": "@studiovaart/observability",
 	"version": "0.1.0",
 	"description": "Report errors to a Sentry-compatible tracker in one shape: a list of named errors, one reportError, and scrubbing of what leaves the app.",
-	"private": true,
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/HenkBourgonje/observability.git"
+	},
 	"type": "module",
 	"packageManager": "pnpm@9.15.3",
 	"sideEffects": false,
@@ -14,6 +17,9 @@
 			"types": "./dist/index.d.ts",
 			"default": "./dist/index.js"
 		}
+	},
+	"publishConfig": {
+		"access": "public"
 	},
 	"scripts": {
 		"build": "rm -rf dist && tsc -p tsconfig.build.json",

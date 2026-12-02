@@ -8,13 +8,15 @@ Report errors to a Sentry-compatible tracker (GlitchTip) in one shape, in every 
 
 Plain TypeScript with no runtime dependencies. It imports no framework and no Sentry: the app passes in the function that sends.
 
-Not published yet (`private: true`), so it cannot be installed from npm.
+```sh
+pnpm add @studiovaart/observability
+```
 
 ## Use
 
 ```ts
 // src/lib/errors.ts: the one list
-import { defineErrors } from '@stvrt/observability';
+import { defineErrors } from '@studiovaart/observability';
 
 export const Errors = defineErrors({
 	EmailSendFailed: { message: 'The e-mail could not be sent. Try again.' },
@@ -25,7 +27,7 @@ export const Errors = defineErrors({
 ```ts
 // src/lib/observability.ts: the only file that calls the SDK to report
 import * as Sentry from '@sentry/sveltekit';
-import { createReporter } from '@stvrt/observability';
+import { createReporter } from '@studiovaart/observability';
 
 export const reportError = createReporter({ capture: Sentry.captureException });
 ```
@@ -43,7 +45,7 @@ try {
 ```ts
 // where the SDK starts, on the server and in the browser
 import * as Sentry from '@sentry/sveltekit';
-import { scrubbing } from '@stvrt/observability';
+import { scrubbing } from '@studiovaart/observability';
 
 Sentry.init({ dsn, ...scrubbing });
 ```
@@ -79,3 +81,13 @@ pnpm check   # types
 pnpm test    # unit tests, and one test against the real Sentry SDK
 pnpm build   # dist/
 ```
+
+## Release
+
+Releases are published by CI, never from a laptop. Bump `version` in `package.json`, merge, then tag the commit:
+
+```sh
+git tag v0.2.0 && git push origin v0.2.0
+```
+
+The `publish` workflow checks, tests, builds and publishes that tag to npm through trusted publishing, so there is no token to keep.

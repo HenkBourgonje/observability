@@ -11,5 +11,5 @@ Shared error-reporting library for every Studio Vaart project. `README.md` descr
 
 ## Facts
 
-- Not published yet (`private: true` in `package.json`); the npm scope is still open.
+- Published as `@studiovaart/observability` on npm (public). A release is a `v*` tag; `.github/workflows/publish.yml` publishes it through npm trusted publishing.
 - No database, no server, no ports.
